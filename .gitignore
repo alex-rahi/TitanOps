@@ -1,0 +1,9 @@
+.venv/
+.titanops/
+__pycache__/
+*.pyc
+artifacts/
+.terraform/
+*.tfstate*
+terraform.tfvars
+.env

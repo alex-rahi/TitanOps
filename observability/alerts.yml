@@ -1,0 +1,24 @@
+groups:
+  - name: titanops
+    rules:
+      - alert: TitanOpsConsoleUnavailable
+        expr: up{job="titanops"} == 0
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "TitanOps metrics scrape is failing"
+      - alert: DemoReplicaFailure
+        expr: titanops_demo_replicas < titanops_demo_desired_replicas
+        for: 10s
+        labels:
+          severity: demo
+        annotations:
+          summary: "SIMULATED: workload below desired replica count"
+      - alert: DemoHighErrorRate
+        expr: titanops_demo_error_rate > 0.05
+        for: 10s
+        labels:
+          severity: demo
+        annotations:
+          summary: "SIMULATED: service error rate exceeds 5%"

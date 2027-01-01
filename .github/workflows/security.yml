@@ -1,0 +1,53 @@
+name: Build, test, scan and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install app and test dependencies
+        run: pip install -r requirements.txt httpx==0.28.1
+      - name: Test policy and API
+        run: python -m unittest discover -s tests -v
+      - name: Build container
+        run: docker build -t titanops:ci .
+      - name: Generate Trivy JSON and CycloneDX SBOM
+        run: |
+          mkdir -p artifacts
+          docker save titanops:ci -o artifacts/image.tar
+          docker run --rm -v "$PWD/artifacts:/artifacts" aquasec/trivy:0.58.2 image --input /artifacts/image.tar --scanners vuln --list-all-pkgs --format json -o /artifacts/trivy.json
+          docker run --rm -v "$PWD/artifacts:/artifacts" aquasec/trivy:0.58.2 convert --format cyclonedx -o /artifacts/sbom.cdx.json /artifacts/trivy.json
+      - name: Evaluate fail-closed security gate
+        run: python -m app.policy artifacts/trivy.json
+      - name: Archive scan evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-security-evidence
+          path: |
+            artifacts/trivy.json
+            artifacts/sbom.cdx.json
+          if-no-files-found: warn
+      - name: Publish verified image to GHCR (main only)
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag titanops:ci "$IMAGE"
+          docker push "$IMAGE"
+          docker logout ghcr.io
+          echo "Published $IMAGE. Promote its verified digest through a reviewed GitOps commit." >> "$GITHUB_STEP_SUMMARY"

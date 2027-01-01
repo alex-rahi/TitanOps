@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TitanOps | Security command center</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="brand"><div class="mark">T</div><div><strong>TITAN<span>OPS</span></strong><small>DEVSECOPS CONSOLE</small></div></div>
+  <nav><a class="active" href="#overview"><span>◫</span> Overview</a><a href="#scans"><span>◈</span> Security scans</a><a href="#findings"><span>☷</span> Findings</a><a href="#pipeline"><span>↳</span> Pipeline</a><a href="#reliability"><span>◉</span> Reliability lab</a><a href="#activity"><span>≡</span> Activity</a></nav>
+  <div class="sidefoot"><span class="dot"></span> Local environment<small>Portfolio proof of concept · v1.0</small></div>
+</aside>
+<main>
+  <header class="topbar"><div class="crumb">Workspace <span>/</span> Security overview</div><div id="connection" class="connection"><span class="dot"></span> API connected</div></header>
+  <section id="overview">
+    <div class="heading"><div><div class="eyebrow">SECURITY & RELIABILITY</div><h1>Command center</h1><p>Scan workloads, enforce policy and validate recovery workflows.</p></div><a class="button primary" href="#scans">＋ New security scan</a></div>
+    <div id="banner" class="notice"><div class="notice-icon">i</div><div><strong>Local POC</strong><p>Use real Trivy scans for evidence or run clearly labeled fictional demos. No live cluster is connected.</p></div></div>
+    <div class="metrics">
+      <article class="metric"><div class="metric-label">Security gate <span class="mini-icon">◇</span></div><strong id="gate">—</strong><small id="gate-sub">No scan selected</small></article>
+      <article class="metric"><div class="metric-label">Critical / high <span class="mini-icon">!</span></div><strong id="risk">—</strong><small>Findings in selected scan</small></article>
+      <article class="metric"><div class="metric-label">SBOM components <span class="mini-icon">▤</span></div><strong id="components">—</strong><small>CycloneDX inventory</small></article>
+      <article class="metric"><div class="metric-label">Service health <span class="mini-icon">◉</span></div><strong id="health-value" class="green">Healthy</strong><small>Simulation only</small></article>
+    </div>
+  </section>
+  <section class="panel" id="scans">
+    <div class="panel-header"><div><h2>Security scanner</h2><p>Container image and dependency vulnerability assessment</p></div><span id="trivy-status" class="tag">Checking Trivy…</span></div>
+    <div class="scan-controls"><div class="field"><label for="mode">Scan mode</label><select id="mode"><option value="demo">Fictional demo</option><option value="real">Real Trivy scan</option></select></div><div class="field"><label for="target">Scan target</label><select id="target"></select></div><button id="run" class="button primary">Run scan <span>▶</span></button></div>
+    <div id="scan-message" class="hint">Demo output is synthetic and is never represented as real security findings.</div>
+    <div class="table-wrap"><table><thead><tr><th>Target</th><th>Source</th><th>Status</th><th>Gate</th><th>Created</th></tr></thead><tbody id="history"><tr><td colspan="5" class="empty">No scans yet. Run a scan to populate this view.</td></tr></tbody></table></div>
+  </section>
+  <div class="detail-grid">
+    <section class="panel" id="findings"><div class="panel-header"><div><h2>Vulnerability findings</h2><p id="finding-label">Select a scan to inspect its findings.</p></div><span id="source" class="tag">No selection</span></div>
+      <div id="severity-bars" class="severity-bars"></div>
+      <div class="toolbar"><input type="search" id="search" placeholder="Search packages or IDs" aria-label="Search findings"><select id="severity" aria-label="Severity filter"><option value="">All severities</option><option>CRITICAL</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option><option>UNKNOWN</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Vulnerability / package</th><th>Severity</th><th>Installed → fixed</th></tr></thead><tbody id="findings-body"><tr><td colspan="3" class="empty">No findings to display.</td></tr></tbody></table></div>
+      <div class="artifacts"><a id="report" class="button secondary disabled">↓ JSON report</a><a id="sbom" class="button secondary disabled">↓ CycloneDX SBOM</a></div>
+    </section>
+    <section class="panel" id="pipeline"><div class="panel-header"><div><h2>Release pipeline</h2><p>Scan result → policy decision → promotion</p></div><span class="tag">POC</span></div>
+      <ol class="pipeline"><li><span class="stage">01</span><div><b>Build & test</b><small>GitHub Actions workflow</small></div><span class="stage-status neutral">CI</span></li><li><span class="stage">02</span><div><b>Trivy analysis</b><small id="pipeline-scan">No selected scan</small></div><span id="scan-stage" class="stage-status neutral">Pending</span></li><li><span class="stage">03</span><div><b>Security policy</b><small>Zero HIGH / CRITICAL findings</small></div><span id="policy-stage" class="stage-status neutral">Pending</span></li><li><span class="stage">04</span><div><b>GitOps promotion</b><small>Argo CD manifest workflow</small></div><span id="promotion-stage" class="stage-status neutral">Locked</span></li></ol>
+      <button id="promote" class="button secondary wide" disabled>Simulate promotion</button><p class="hint" id="promotion-message">No Kubernetes deployment is triggered here.</p>
+    </section>
+  </div>
+  <section class="panel" id="reliability"><div class="panel-header"><div><h2>Reliability lab</h2><p>Practice investigating an outage and restoring service.</p></div><span class="tag purple">SIMULATED METRICS</span></div><div class="reliability-grid"><div class="replicas"><div class="label">Workload replicas</div><strong id="replica-number">3 / 3</strong><div class="pods" id="pods"></div></div><div><div class="label">Request latency</div><strong id="latency">42 ms</strong><div class="meter"><span id="latency-meter"></span></div></div><div><div class="label">Error rate</div><strong id="errors">0.2%</strong><div class="meter"><span id="error-meter"></span></div></div></div><div class="actions"><button id="inject" class="button danger">Inject replica failure</button><button id="recover" class="button secondary">Simulate recovery</button><a href="/metrics" target="_blank" class="button secondary">Prometheus metrics ↗</a></div></section>
+  <section class="panel" id="activity"><div class="panel-header"><div><h2>Activity log</h2><p>Recent actions in this local session</p></div></div><div id="events"></div></section>
+  <footer>TitanOps · Security engineering portfolio project <span>Local use only</span></footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
